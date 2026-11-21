@@ -2,7 +2,7 @@
 
 Projeto de portfólio de **engenharia, análise e ciência de dados** com o [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). O objetivo é transformar dados transacionais em indicadores de negócio, evoluindo de **PostgreSQL e SQL** para **Python, Power BI e Machine Learning**.
 
-**Status:** banco, qualidade de dados, **EDA SQL (20/20 questões)** e **EDA Python (A01–A08 e conclusões C01)** concluídos no escopo definido. **Power BI em desenvolvimento:** views de BI, modelo dimensional, calendário e primeira medida DAX implementados.
+**Status:** banco de dados, qualidade dos dados, **EDA SQL (20/20)**, **EDA Python (A01–A08 e C01)** e **Power BI (três dashboards)** concluídos no escopo definido. **Próxima fase:** Machine Learning.
 
 ## Tecnologias
 
@@ -26,7 +26,7 @@ PostgreSQL: olist_ecommerce
          v
    Python / EDA e validação (concluída)
          |
-         +--> Power BI / modelo dimensional e dashboard (em desenvolvimento)
+         +--> Power BI / modelo dimensional e três dashboards (concluído)
          `--> Machine Learning / experimento (planejado)
 ```
 
@@ -44,13 +44,45 @@ A ingestão inicial foi realizada via DBeaver. O banco é executado em servidor 
 - **Principais indicadores comerciais (pedidos entregues):** 96.478 pedidos; **110.197 itens**; **R$ 13,22 milhões** em produtos (sem frete); **R$ 159,83** de ticket médio (com frete); **93.358** clientes únicos.
 - **Pagamentos e satisfação:** **R$ 15,42 milhões** em pagamentos registrados; **96.361** registros de avaliação, dos quais **78,93%** têm notas 4 ou 5.
 - **EDA Python concluída (A01–A08):** análise comercial, evolução mensal, ranking e concentração de categorias, distribuição por UF, logística e relação entre atrasos e avaliações. Conexão ao PostgreSQL com SQLAlchemy e junções validadas conforme a granularidade.
-- **Power BI em desenvolvimento:** cinco views SQL no schema `bi` (`dim_cliente`, `dim_produto`, `dim_vendedor`, `fato_vendas` e `fato_pedidos`), importadas para modelo dimensional com relacionamentos 1:N e filtro unidirecional. A `Dim_Data` foi criada em DAX, marcada como tabela de datas e relacionada às duas tabelas fato por `DataCompra`, derivada no Power Query. Primeira medida `Faturamento_Produtos` implementada e conferida em cartão (aproximadamente R$ 13,22 milhões).
+- **Power BI concluído:** cinco views SQL no schema `bi` (`dim_cliente`, `dim_produto`, `dim_vendedor`, `fato_vendas` e `fato_pedidos`), modelo dimensional com relacionamentos 1:N e filtro unidirecional, calendário `Dim_Data`, medidas DAX e três páginas interativas: **Vendas (Financeiro)**, **Entregas** e **Evolução**.
 - **Reconciliação SQL × Python:** **R$ 13.221.498,11** em produtos, **R$ 2.198.275,64** em frete, **R$ 15.419.773,75** em produtos + frete e **R$ 159,83** de ticket médio.
 - **Destaques da EDA Python:** pico mensal de produtos em novembro/2017 (**R$ 987.765,37**); 10 categorias líderes respondem por **62,43%** da receita de produtos; São Paulo lidera o faturamento (**R$ 5.067.633,16**).
 - **Logística e satisfação (EDA Python):** entre **96.470** pedidos entregues com datas válidas, tempo médio de entrega de **12,56 dias** e **6.534** atrasos (**6,77%**), pela comparação de **dias de calendário**. Entre **95.824** pedidos com avaliação associada, a nota média foi **4,29** no prazo e **2,27** com atraso. A associação observada não demonstra causalidade.
 - **Atenção à comparabilidade:** a EDA SQL registrou **7.826** entregas após a data estimada; a EDA Python contou **6.534** após normalizar as datas para o dia de calendário e excluir 8 entregas sem data efetiva. As contagens usam critérios diferentes e não devem ser apresentadas como uma mesma métrica.
 
 > **Escopo da auditoria:** as verificações realizadas não equivalem a uma certificação completa de unicidade, consistência de negócio ou integridade de todos os atributos. Novas investigações ocorrerão apenas quando relevantes para os indicadores.
+
+## Dashboards Power BI
+
+O relatório Power BI foi desenvolvido a partir das views do schema `bi`, com calendário DAX, medidas centralizadas na tabela `_medidas`, segmentadores interativos e navegação entre três páginas. O projeto editável está em [`power_bi/olist_ecommerce.pbip`](power_bi/olist_ecommerce.pbip).
+
+### 1. Vendas — Financeiro
+
+Visão comercial dos **pedidos entregues**, com faturamento de produtos, valor do frete, valor total, quantidade de pedidos e ticket médio. Inclui evolução mensal do faturamento, cinco principais categorias, cinco estados com maior faturamento e participação de produtos versus frete.
+
+**INSERIR IMAGEM 01 — Dashboard Vendas (página “Financeiro” do Power BI).** Salve a captura como `images/financeiro.png`.
+
+![Dashboard 01 — Vendas (Financeiro)](images/financeiro.png)
+
+### 2. Entregas — Desempenho logístico
+
+Apresenta distribuição dos pedidos por status, volume de entregas, pedidos em transporte e cancelamentos, taxa de entrega, classificação **no prazo versus atrasada** e distribuição por estado. A classificação de prazo considera **dias de calendário**; dos 96.478 pedidos entregues, **89.936** foram classificados no prazo, **6.534** em atraso e **8** não classificados por ausência da data efetiva de entrega.
+
+**INSERIR IMAGEM 02 — Dashboard Entregas (página “Entregas” do Power BI).** Salve a captura como `images/entregas.png`.
+
+![Dashboard 02 — Entregas](images/entregas.png)
+
+### 3. Evolução — Indicadores ao longo do tempo
+
+Acompanha faturamento de produtos, pedidos entregues, ticket médio e variação percentual do faturamento em relação ao período equivalente do ano anterior. Os gráficos apresentam a evolução mensal de faturamento, pedidos e ticket médio. O indicador de variação utiliza `SAMEPERIODLASTYEAR()` e fica em branco quando não há um único ano no contexto ou não existe base válida para comparação.
+
+**INSERIR IMAGEM 03 — Dashboard Evolução (página “Evolução” do Power BI).** Salve a captura como `images/evolucao.png`.
+
+![Dashboard 03 — Evolução](images/evolucao.png)
+
+**Nota metodológica:** os gráficos temporais utilizam a **data da compra** como referência; pedidos entregues são agrupados pelo mês da compra, e não pelo mês da entrega efetiva. Na comparação entre 2018 e 2017, o recorte **janeiro a agosto** permite confrontar períodos equivalentes. Os valores são derivados do dataset histórico da Olist, não de operações atuais.
+
+**Como adicionar as imagens:** crie `images/dashboards/` caso a pasta ainda não exista; exporte ou capture cada página do Power BI em PNG; salve os três arquivos com os nomes indicados acima. Os links Markdown já estão preparados e passarão a renderizar as capturas no GitHub após o commit dos arquivos. Enquanto os PNGs não forem adicionados, o GitHub exibirá referências de imagem não encontradas.
 
 ## Roadmap e entregáveis
 
@@ -60,10 +92,10 @@ A ingestão inicial foi realizada via DBeaver. O banco é executado em servidor 
 | 2. Qualidade dos dados | Reconciliação RAW × Analytics e completude | Concluída no escopo definido |
 | 3. EDA com SQL | **20 perguntas de negócio**, KPIs e insights documentados | **Concluída (20/20)** |
 | 4. Python | EDA A01–A08, validação de KPIs, gráficos e síntese C01 | **Concluída no escopo definido** |
-| 5. Power BI | Views `bi`, modelo dimensional, medidas DAX e dashboard executivo | **Em desenvolvimento** — modelagem concluída; medidas e visuais em andamento |
+| 5. Power BI | Views `bi`, modelo dimensional, medidas DAX e três dashboards executivos | **Concluída no escopo definido** |
 | 6. Machine Learning | Problema preditivo, avaliação e limitações | Planejada |
 
-As análises SQL e Python foram concluídas no escopo planejado. A fase Power BI está em andamento: o modelo e os relacionamentos estão configurados, e a construção das medidas e do dashboard prossegue. A execução integral dos notebooks em kernel reiniciado permanece como verificação final de reprodutibilidade, se ainda não realizada.
+As análises SQL e Python e a construção dos três dashboards Power BI foram concluídas no escopo planejado. A execução integral dos notebooks em kernel reiniciado permanece como verificação final de reprodutibilidade, se ainda não realizada.
 
 ## Organização do repositório
 
@@ -81,7 +113,8 @@ sql/
 notebooks/                # 01_exploracao_inicial.ipynb e 02_analise_exploratoria.ipynb
 src/                      # módulo de conexão ao PostgreSQL
 docs/                     # documentação e resultados
-images/                   # diagramas e figuras
+images/                   # diagramas e capturas dos dashboards
+  dashboards/             # dashboard_vendas.png, dashboard_entregas.png, dashboard_evolucao.png
 power_bi/                 # projeto Power BI (.pbip, relatório e modelo semântico)
 pyproject.toml            # configuração e dependências Poetry
 poetry.lock               # versões resolvidas das dependências
@@ -112,4 +145,4 @@ ROADMAP_EDA_SQL.md
 7. Para reproduzir a EDA Python, instalar as dependências com `poetry install`, configurar as variáveis de conexão em `.env`, manter o túnel SSH ativo e executar, em ordem, `notebooks/01_exploracao_inicial.ipynb` e `notebooks/02_analise_exploratoria.ipynb` com o kernel do Poetry.
 8. Para trabalhar no Power BI, criar as views de `sql/06_bi_views/`, abrir `power_bi/olist_ecommerce.pbip`, configurar a fonte PostgreSQL local e atualizar os dados. O túnel SSH é necessário quando o banco é acessado remotamente.
 
-**Nota:** `.env`, `.venv/` e os CSVs locais não são versionados. A ingestão automatizada em Python e o Machine Learning não fazem parte das entregas já concluídas; o dashboard Power BI está em desenvolvimento. Arquivos locais de cache e configurações do Power BI (`.pbi/cache.abf` e `.pbi/localSettings.json`) também não são versionados. Os valores comerciais do dataset não representam receita contábil reconhecida.
+**Nota:** `.env`, `.venv/` e os CSVs locais não são versionados. A ingestão automatizada em Python e o Machine Learning não fazem parte das entregas já concluídas; os três dashboards Power BI foram construídos e validados no escopo definido. Arquivos locais de cache e configurações do Power BI (`.pbi/cache.abf` e `.pbi/localSettings.json`) também não são versionados. Os valores comerciais do dataset não representam receita contábil reconhecida.

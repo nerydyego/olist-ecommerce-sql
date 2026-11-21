@@ -56,6 +56,30 @@ table _medidas
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: 7b683109-2a66-4930-935c-39142b774048
 
+	measure Faturamento_ano_anterior =
+			
+			CALCULATE(
+			    _medidas[Faturamento_Produtos],
+			    SAMEPERIODLASTYEAR(Dim_Data[Date])
+			)
+		lineageTag: 5a64aef3-ce13-45a0-a40d-8b1a9a07bcee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Variacao_faturamento_percentual =
+			
+			IF(
+			    HASONEVALUE(
+			        Dim_Data[ano]),
+			    DIVIDE(
+			    [Faturamento_Produtos] - [Faturamento_ano_anterior],
+			    [Faturamento_ano_anterior]
+			    ),
+			    BLANK()
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d4818fb4-c529-4a5e-9a0d-69909a89167a
+
 	partition _medidas = m
 		mode: import
 		source =

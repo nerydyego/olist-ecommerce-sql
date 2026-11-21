@@ -4526,6 +4526,16 @@ cultureInfo pt-BR
 			            },
 			            "Weight": 0.9
 			          }
+			        },
+			        {
+			          "Faturamento (itens)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -4670,108 +4680,323 @@ cultureInfo pt-BR
 			          }
 			        }
 			      ]
+			    },
+			    "bi_fato_pedido.status_prazo_entrega": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "bi fato_pedidos",
+			          "ConceptualProperty": "Status_prazo_entrega"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "status prazo entrega": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Status_prazo_entrega": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "category prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.609
+			          }
+			        },
+			        {
+			          "importance prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.609
+			          }
+			        },
+			        {
+			          "prestige prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.609
+			          }
+			        },
+			        {
+			          "prominence prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.609
+			          }
+			        },
+			        {
+			          "condition prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "class prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "grade prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "level prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "position prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "rank prazo entrega": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.total_pedidos_geral": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Total_Pedidos_geral"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "total pedidos geral": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Total_Pedidos_geral": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "aggregate pedido geral": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "overall pedido geral": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.pedidos_entregues": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Pedidos_entregues"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "pedidos entregues": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Pedidos_entregues": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.pedido_em_transporte": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Pedido_em_transporte"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "pedido em transporte": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Pedido_em_transporte": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.pedidos_cancelado": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Pedidos_cancelado"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "pedidos cancelado": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Pedidos_cancelado": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.taxa_entrega": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Taxa_entrega"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "taxa entrega": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Taxa_entrega": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.faturamento_ano_anterior": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Faturamento_ano_anterior"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "faturamento ano anterior": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Faturamento_ano_anterior": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.variacao_faturamento_percentual": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_medidas",
+			          "ConceptualProperty": "Variacao_faturamento_percentual"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "variacao faturamento percentual": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Variacao_faturamento_percentual": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "Evolução de Faturamento": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  },
 			  "Relationships": {
-			    "bi_fato_venda_has_bi_dim_cliente": {
-			      "Binding": {
-			        "ConceptualEntity": "bi fato_vendas"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "bi_fato_venda": {
-			          "Target": {
-			            "Entity": "bi_fato_venda"
-			          }
-			        },
-			        "bi_dim_cliente": {
-			          "Target": {
-			            "Entity": "bi_dim_cliente"
-			          },
-			          "Nouns": [
-			            {
-			              "customer": {
-			                "State": "Generated"
-			              }
-			            }
-			          ]
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "bi_fato_venda"
-			            },
-			            "Object": {
-			              "Role": "bi_dim_cliente"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "bi_fato_vendas_have_bi_dim_clientes"
-			        },
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "bi_dim_cliente"
-			            },
-			            "Object": {
-			              "Role": "bi_fato_venda"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "bi_dim_clientes_have_bi_fato_vendas"
-			        }
-			      ]
-			    },
-			    "bi_fato_pedido_has_dim_data": {
-			      "Binding": {
-			        "ConceptualEntity": "bi fato_pedidos"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "bi_fato_pedido": {
-			          "Target": {
-			            "Entity": "bi_fato_pedido"
-			          }
-			        },
-			        "dim_data": {
-			          "Target": {
-			            "Entity": "dim_data"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "bi_fato_pedido"
-			            },
-			            "Object": {
-			              "Role": "dim_data"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "bi_fato_pedidos_have_dim_data"
-			        },
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "dim_data"
-			            },
-			            "Object": {
-			              "Role": "bi_fato_pedido"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "dim_data_have_bi_fato_pedidos"
-			        }
-			      ]
-			    },
 			    "bi_fato_pedido_has_bi_dim_cliente": {
 			      "Binding": {
 			        "ConceptualEntity": "bi fato_pedidos"
@@ -4822,6 +5047,270 @@ cultureInfo pt-BR
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "bi_dim_clientes_have_bi_fato_pedidos"
+			        }
+			      ]
+			    },
+			    "entity__medida_has_variacao_faturamento_percentual": {
+			      "Binding": {
+			        "ConceptualEntity": "_medidas"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "entity__medida": {
+			          "Target": {
+			            "Entity": "entity__medida"
+			          }
+			        },
+			        "entity__medida.variacao_faturamento_percentual": {
+			          "Target": {
+			            "Entity": "entity__medida.variacao_faturamento_percentual"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "entity__medida"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.variacao_faturamento_percentual"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "Phrasing_medidas_have_variacao_faturamento_percentual"
+			        }
+			      ]
+			    },
+			    "entity__medida_has_faturamento_ano_anterior": {
+			      "Binding": {
+			        "ConceptualEntity": "_medidas"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "entity__medida": {
+			          "Target": {
+			            "Entity": "entity__medida"
+			          }
+			        },
+			        "entity__medida.faturamento_ano_anterior": {
+			          "Target": {
+			            "Entity": "entity__medida.faturamento_ano_anterior"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "entity__medida"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.faturamento_ano_anterior"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "Phrasing_medidas_have_faturamento_ano_anterior"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_entity__medida_taxa_entrega": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "entity__medida.taxa_entrega": {
+			          "Target": {
+			            "Entity": "entity__medida.taxa_entrega"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.taxa_entrega"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_taxa_entrega"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_entity__medida_pedidos_cancelado": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "entity__medida.pedidos_cancelado": {
+			          "Target": {
+			            "Entity": "entity__medida.pedidos_cancelado"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.pedidos_cancelado"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_pedidos_cancelado"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_entity__medida_pedido_em_transporte": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "entity__medida.pedido_em_transporte": {
+			          "Target": {
+			            "Entity": "entity__medida.pedido_em_transporte"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.pedido_em_transporte"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_pedido_em_transporte"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_entity__medida_pedidos_entregues": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "entity__medida.pedidos_entregues": {
+			          "Target": {
+			            "Entity": "entity__medida.pedidos_entregues"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.pedidos_entregues"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_pedidos_entregues"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_entity__medida_total_pedidos_geral": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "entity__medida.total_pedidos_geral": {
+			          "Target": {
+			            "Entity": "entity__medida.total_pedidos_geral"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.total_pedidos_geral"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_total_pedidos_geral"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_status_prazo_entrega": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "bi_fato_pedido.status_prazo_entrega": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido.status_prazo_entrega"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "bi_fato_pedido.status_prazo_entrega"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_status_prazo_entregas"
 			        }
 			      ]
 			    },
@@ -6845,6 +7334,105 @@ cultureInfo pt-BR
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "bi_dim_vendedors_have_bi_fato_vendas"
+			        }
+			      ]
+			    },
+			    "bi_fato_pedido_has_dim_data": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_pedidos"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_pedido": {
+			          "Target": {
+			            "Entity": "bi_fato_pedido"
+			          }
+			        },
+			        "dim_data": {
+			          "Target": {
+			            "Entity": "dim_data"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_pedido"
+			            },
+			            "Object": {
+			              "Role": "dim_data"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_pedidos_have_dim_data"
+			        },
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "dim_data"
+			            },
+			            "Object": {
+			              "Role": "bi_fato_pedido"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "dim_data_have_bi_fato_pedidos"
+			        }
+			      ]
+			    },
+			    "bi_fato_venda_has_bi_dim_cliente": {
+			      "Binding": {
+			        "ConceptualEntity": "bi fato_vendas"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "bi_fato_venda": {
+			          "Target": {
+			            "Entity": "bi_fato_venda"
+			          }
+			        },
+			        "bi_dim_cliente": {
+			          "Target": {
+			            "Entity": "bi_dim_cliente"
+			          },
+			          "Nouns": [
+			            {
+			              "customer": {
+			                "State": "Generated"
+			              }
+			            }
+			          ]
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_fato_venda"
+			            },
+			            "Object": {
+			              "Role": "bi_dim_cliente"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_fato_vendas_have_bi_dim_clientes"
+			        },
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "bi_dim_cliente"
+			            },
+			            "Object": {
+			              "Role": "bi_fato_venda"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "bi_dim_clientes_have_bi_fato_vendas"
 			        }
 			      ]
 			    },

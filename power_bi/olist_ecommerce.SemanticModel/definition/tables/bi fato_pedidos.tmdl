@@ -81,6 +81,12 @@ table 'bi fato_pedidos'
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column Status_prazo_entrega = SWITCH( TRUE(), ISBLANK('bi fato_pedidos'[order_estimated_delivery_date]) || ISBLANK('bi fato_pedidos'[order_delivered_customer_date]), "Não Classificado" , int('bi fato_pedidos'[order_delivered_customer_date]) <= int('bi fato_pedidos'[order_estimated_delivery_date]), "No Prazo", int('bi fato_pedidos'[order_delivered_customer_date]) > int('bi fato_pedidos'[order_estimated_delivery_date]), "Atrasada")
+		lineageTag: fee05578-77fa-4ded-9554-b9b651349812
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition 'bi fato_pedidos' = m
 		mode: import
 		source =

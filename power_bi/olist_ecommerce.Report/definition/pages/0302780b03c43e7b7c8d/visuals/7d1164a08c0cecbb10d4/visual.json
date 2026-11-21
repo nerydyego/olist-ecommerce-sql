@@ -1,12 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
-  "name": "646ade2fb58c9b5bd041",
+  "name": "7d1164a08c0cecbb10d4",
   "position": {
-    "x": 288.15920398009951,
-    "y": 17.512437810945272,
+    "x": 287.47731397459165,
+    "y": 17.422867513611614,
     "z": 0,
-    "height": 140.09950248756218,
-    "width": 799.20398009950247,
+    "height": 130.67150635208711,
+    "width": 771.83303085299451,
     "tabOrder": 0
   },
   "visual": {
@@ -18,7 +18,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Evolução e Acompanhamento'"
+                  "Value": "'Evolução'"
                 }
               }
             },
@@ -57,7 +57,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Evolução Financeira e Operacional'"
+                  "Value": "'Análise da Evolução de Vendas, Pedidos e Ticket Médio'"
                 }
               }
             },

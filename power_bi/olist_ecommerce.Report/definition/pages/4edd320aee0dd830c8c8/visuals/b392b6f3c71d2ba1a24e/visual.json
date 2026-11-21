@@ -2,15 +2,74 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "b392b6f3c71d2ba1a24e",
   "position": {
-    "x": 1178.1094527363184,
-    "y": 310.44776119402985,
+    "x": 1095.960591133005,
+    "y": 309.90147783251228,
     "z": 10000,
-    "height": 396.41791044776119,
-    "width": 716.41791044776119,
+    "height": 396.35467980295567,
+    "width": 798.02955665024626,
     "tabOrder": 10000
   },
   "visual": {
     "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi fato_pedidos"
+                    }
+                  },
+                  "Property": "Status_prazo_entrega"
+                }
+              },
+              "queryRef": "bi fato_pedidos.Status_prazo_entrega",
+              "nativeQueryRef": "Status_prazo_entrega",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_medidas"
+                    }
+                  },
+                  "Property": "Total_Pedidos_geral"
+                }
+              },
+              "queryRef": "_medidas.Total_Pedidos_geral",
+              "nativeQueryRef": "Total_Pedidos_geral"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_medidas"
+                  }
+                },
+                "Property": "Total_Pedidos_geral"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
     "objects": {
       "categoryAxis": [
         {
@@ -25,7 +84,7 @@
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -52,6 +111,13 @@
                       "Percent": 0
                     }
                   }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
                 }
               }
             }
@@ -92,21 +158,21 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "18D"
                 }
               }
             },
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
             "labelPrecision": {
               "expr": {
                 "Literal": {
-                  "Value": "2L"
+                  "Value": "0L"
                 }
               }
             },
@@ -140,7 +206,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'   Faturamento Por Categoria (Top 5)'"
+                  "Value": "'Entregas: No Prazo × Atrasadas'"
                 }
               }
             },
@@ -462,76 +528,24 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b52503d3bb632d18228c",
+        "name": "24f55381447d3b295994",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "bi dim_produto"
+                "Entity": "bi fato_pedidos"
               }
             },
-            "Property": "product_category_name"
+            "Property": "Status_prazo_entrega"
           }
         },
-        "type": "TopN",
+        "type": "Categorical",
         "filter": {
           "Version": 2,
           "From": [
             {
-              "Name": "subquery",
-              "Expression": {
-                "Subquery": {
-                  "Query": {
-                    "Version": 2,
-                    "From": [
-                      {
-                        "Name": "b",
-                        "Entity": "bi dim_produto",
-                        "Type": 0
-                      },
-                      {
-                        "Name": "_",
-                        "Entity": "_medidas",
-                        "Type": 0
-                      }
-                    ],
-                    "Select": [
-                      {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "b"
-                            }
-                          },
-                          "Property": "product_category_name"
-                        },
-                        "Name": "field"
-                      }
-                    ],
-                    "OrderBy": [
-                      {
-                        "Direction": 2,
-                        "Expression": {
-                          "Measure": {
-                            "Expression": {
-                              "SourceRef": {
-                                "Source": "_"
-                              }
-                            },
-                            "Property": "Faturamento_Produtos"
-                          }
-                        }
-                      }
-                    ],
-                    "Top": 5
-                  }
-                }
-              },
-              "Type": 2
-            },
-            {
               "Name": "b",
-              "Entity": "bi dim_produto",
+              "Entity": "bi fato_pedidos",
               "Type": 0
             }
           ],
@@ -547,15 +561,93 @@
                             "Source": "b"
                           }
                         },
-                        "Property": "product_category_name"
+                        "Property": "Status_prazo_entrega"
                       }
                     }
                   ],
-                  "Table": {
-                    "SourceRef": {
-                      "Source": "subquery"
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Atrasada'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'No Prazo'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "70d6b5c7e0b55a653079",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_medidas"
+              }
+            },
+            "Property": "Total_Pedidos_geral"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "4cdefb3c71c8517b23eb",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "bi fato_pedidos"
+              }
+            },
+            "Property": "order_status"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "b",
+              "Entity": "bi fato_pedidos",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "b"
+                          }
+                        },
+                        "Property": "order_status"
+                      }
                     }
-                  }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'delivered'"
+                        }
+                      }
+                    ]
+                  ]
                 }
               }
             }
