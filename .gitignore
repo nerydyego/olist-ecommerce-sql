@@ -74,5 +74,9 @@ estrutura.txt
 **/.pbi/
 
 # Imagens e arquivos binários
-
 *.jpg
+
+# Machine Learning - modelos e artefatos gerados
+/models/*
+!/models/.gitkeep
+
