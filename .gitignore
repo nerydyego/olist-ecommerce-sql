@@ -80,3 +80,5 @@ estrutura.txt
 /models/*
 !/models/.gitkeep
 
+# Notebooks de experimentação e aprendizado
+/notebooks/experimentos/
