@@ -72,6 +72,10 @@ where o.order_status = 'delivered'
 	and (order_approved_at is not null 
 	and order_estimated_delivery_date is not null 
 	and order_delivered_customer_date is not null)
-	and (o.order_estimated_delivery_date::date - o.order_approved_at::date) >= 0;
+	and (o.order_estimated_delivery_date::date - o.order_approved_at::date) >= 0
+	and (o.order_approved_at) < (o.order_delivered_customer_date);
+
+
+select count(*) from ml.vw_dataset_atraso_entregas vdae 
 	
 	
