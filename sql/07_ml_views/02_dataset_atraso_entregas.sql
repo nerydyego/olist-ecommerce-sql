@@ -64,7 +64,8 @@ select
 	case 
 		when o.order_estimated_delivery_date::date >= o.order_delivered_customer_date::date then 0
 		else 1
-	end as entregas_atrasadas
+	end as entregas_atrasadas,
+	o.order_delivered_customer_date
 from analytics.orders o
 left join itens_por_pedido ipp
 on o.order_id = ipp.order_id
@@ -77,5 +78,22 @@ where o.order_status = 'delivered'
 
 
 select count(*) from ml.vw_dataset_atraso_entregas vdae 
+select * from ml.vw_dataset_atraso_entregas
+
+select 
+		count(distinct order_id)
+from ml.vw_dataset_atraso_entregas vdae 
+
+	select 
+		column_name,
+		data_type, 
+		is_nullable
+	from information_schema."columns" c 
+	where table_schema = 'ml'
+	and c.table_name = 'vw_dataset_atraso_entregas'
+	order by ordinal_position;
+
+
+	
 	
 	

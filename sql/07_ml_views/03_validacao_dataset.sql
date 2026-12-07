@@ -31,7 +31,8 @@ select
 	count(*) - count(vdae.tempo_aprovacao_horas) nulos_tempo_aprovacao_horas,
 	count(*) - count(vdae.quantidade_itens ) nulos_quantidade_itens,
 	count(*) - count(vdae.quantidade_vendedores) nulos_quantidade_vendedores,
-	count(*) - count(vdae.entregas_atrasadas) nulos_entregas_atrasadas
+	count(*) - count(vdae.entregas_atrasadas) nulos_entregas_atrasadas,
+	count(*) - count(vdae.order_delivered_customer_date) nulos_entrega_cliente
 FROM ml.vw_dataset_atraso_entregas vdae ; 
 
 -- ============================================================
@@ -61,3 +62,13 @@ select
 	round((count(vdae.entregas_atrasadas) / sum(count(*)) over()) * 100, 2) as percentual
 from ml.vw_dataset_atraso_entregas vdae 
 group by entregas_atrasadas;
+
+
+
+--  consistência cronológica
+-- Identificar pedidos cuja aprovação tenha ocorrido em um momento igual ou posterior à entrega efetiva.
+
+select 
+	count(*)
+from ml.vw_dataset_atraso_entregas vdae 
+where (vdae.order_approved_at) >= (vdae.order_delivered_customer_date) 
