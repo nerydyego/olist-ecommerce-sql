@@ -72,3 +72,14 @@ select
 	count(*)
 from ml.vw_dataset_atraso_entregas vdae 
 where (vdae.order_approved_at) >= (vdae.order_delivered_customer_date) 
+
+--
+select 
+	vdae.entregas_atrasadas, 
+	count(*) as quantidade,
+	round(count(*) * 100 / sum(count(*)) over(),2) as percentual  	 	
+from ml.vw_dataset_atraso_entregas vdae
+group by vdae.entregas_atrasadas 
+order by entregas_atrasadas ASC;
+
+
