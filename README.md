@@ -2,7 +2,7 @@
 
 Projeto de portfólio de **engenharia, análise e ciência de dados** com o [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). O objetivo é transformar dados transacionais em indicadores de negócio, evoluindo de **PostgreSQL e SQL** para **Python, Power BI e Machine Learning**.
 
-**Status:** banco de dados, qualidade dos dados, **EDA SQL (20/20)**, **EDA Python (A01–A08 e C01)** e **Power BI (três dashboards)** concluídos no escopo definido. **Machine Learning em andamento:** ambiente Python configurado, dataset SQL corrigido e validado, análise e preparação das features concluídas (3 de 8 etapas). Próxima etapa: separação temporal e pré-processamento.
+**Status:** banco de dados, qualidade dos dados, **EDA SQL (20/20)**, **EDA Python (A01–A08 e C01)** e **Power BI (três dashboards)** concluídos no escopo definido. **Machine Learning em andamento:** ambiente Python configurado, dataset SQL corrigido e validado, análise e preparação das features concluídas (3 de 8 etapas). Etapa 04 em andamento: corte temporal definido, dataset ordenado e exportado em CSV; construção dos conjuntos de treino e teste pendente.
 
 ## Tecnologias
 
@@ -28,7 +28,7 @@ PostgreSQL: olist_ecommerce
    Python / EDA e validação (concluída)
          |
          +--> Power BI / modelo dimensional e três dashboards (concluído)
-         `--> Machine Learning / dataset validado e features preparadas; treinamento pendente
+         `--> Machine Learning / dataset validado, corte temporal definido e CSV exportado; treinamento pendente
 ```
 
 A ingestão inicial foi realizada via DBeaver. O banco é executado em servidor próprio com Docker, com acesso remoto por túnel SSH. Os CSVs originais e as credenciais não são versionados.
@@ -99,7 +99,7 @@ A view `ml.vw_dataset_atraso_entregas`, construída a partir de `analytics.order
 - Exclusão inicial de 4 pedidos com prazo prometido negativo, resultando em 96.452 registros.
 - Auditoria temporal: 61 pedidos na origem apresentavam aprovação no mesmo instante ou após a entrega efetiva; 58 estavam presentes na view inicial.
 - Correção da view com a condição `order_approved_at < order_delivered_customer_date`, comparando timestamps completos. Os 58 registros excluídos pertenciam à classe 0.
-- População final: **96.394 pedidos distintos**, 7 colunas, nenhum valor nulo e nenhum identificador duplicado. Não restaram violações da nova regra temporal.
+- População final: **96.394 pedidos distintos**, 8 colunas, nenhum valor nulo e nenhum identificador duplicado. Não restaram violações da nova regra temporal.
 
 | Variável | Papel |
 |---|---|
@@ -110,6 +110,7 @@ A view `ml.vw_dataset_atraso_entregas`, construída a partir de `analytics.order
 | `quantidade_itens` | Feature: quantidade de itens por pedido |
 | `quantidade_vendedores` | Feature: quantidade de vendedores distintos por pedido |
 | `entregas_atrasadas` | Target binária |
+| `order_delivered_customer_date` | Controle auxiliar da disponibilidade histórica dos rótulos; não é feature |
 
 A target recebe 1 quando a data efetiva de entrega supera a data estimada, considerando dias de calendário, e 0 nos demais casos elegíveis.
 
@@ -134,22 +135,50 @@ Os valores extremos foram preservados por ausência de evidências suficientes p
 
 | Estrutura | Tipo | Dimensão |
 |---|---|---|
-| `df` | DataFrame | (96394, 7) |
+| `df` | DataFrame | (96394, 8) |
 | `X` | DataFrame | (96394, 4) |
 | `y` | Series | (96394,) |
-| `dados_auxiliares` | DataFrame | (96394, 2) |
+| `dados_auxiliares` | DataFrame | (96394, 3) |
 
 Foram validados os tipos, dimensões, unicidade e alinhamento dos índices, igualdade dos conteúdos com as seleções originais, ausência de nulos e preservação da distribuição do target.
+
+### Separação temporal e persistência do dataset
+
+A view foi ampliada com `order_delivered_customer_date`, preservando os 96.394 pedidos, a distribuição do target e a ausência de nulos e duplicidades de identificadores. A data efetiva de entrega permite controlar a disponibilidade histórica dos rótulos sem utilizá-la como feature.
+
+A distribuição temporal foi analisada por ano e mês de aprovação, incluindo contagens acumuladas e cenários de corte. A data selecionada foi **01/06/2018 às 00:00:00**, próxima da proporção desejada de 80% de treino e 20% de teste.
+
+| Data de corte candidata | Treino potencial | Teste potencial |
+|---|---:|---:|
+| 01/05/2018 | 70.844 (73,49%) | 25.550 (26,51%) |
+| 01/06/2018 | 77.784 (80,69%) | 18.610 (19,31%) |
+| 01/07/2018 | 83.878 (87,02%) | 12.516 (12,98%) |
+| 01/08/2018 | 89.899 (93,26%) | 6.495 (6,74%) |
+
+Para evitar vazamento temporal de rótulos, adotou-se uma regra conservadora: a entrega efetiva deve ter ocorrido antes do corte para que um pedido aprovado antes dele seja elegível ao treinamento, assumindo disponibilidade do registro nessa data.
+
+| Grupo | Regra temporal | Pedidos |
+|---|---|---:|
+| Treino elegível | Aprovação e entrega anteriores ao corte | 75.388 |
+| Temporariamente inelegíveis | Aprovação anterior e entrega no corte ou posterior | 2.396 |
+| Teste | Aprovação no corte ou posterior | 18.610 |
+| **Total** | | **96.394** |
+
+A população efetiva planejada é de **93.998 pedidos**, com 80,20% para treino e 19,80% para teste. Os 2.396 pedidos temporariamente inelegíveis (2,49% do dataset original) não são registros inválidos e permanecem na base completa. A regra pode favorecer entregas mais rápidas próximas ao corte. Os demais cenários foram comparados apenas por volume potencial; não se afirma que o corte escolhido seja ótimo.
+
+O dataset completo foi ordenado por `order_approved_at` e `order_id`, com dimensões preservadas e monotonicidade temporal validada, e exportado para `data/processed/dataset_atraso_entregas.csv` (UTF-8, separador vírgula, sem índice). A existência do arquivo foi confirmada. O CSV contém as oito colunas, sem padronização ou balanceamento, e não é versionado. O PostgreSQL permanece como fonte oficial.
+
+O notebook 03 encerra a preparação e persistência. A leitura do CSV, a construção e validação dos conjuntos e a análise de correlação no treino serão realizadas em um novo notebook de separação dos dados. A integridade do CSV após leitura ainda será verificada.
 
 ### Estratégia de modelagem
 
 O desbalanceamento justifica priorizar o Recall da classe de atraso, acompanhado de Precision, F1-Score, PR-AUC e Accuracy. Um classificador hipotético que sempre previsse a classe 0 teria Accuracy de 93,22% na população completa, mas Recall de 0% para atrasos.
 
-A próxima etapa prevê divisão temporal dos dados e análise de correlação de Pearson e Spearman exclusivamente no treino, com investigação de multicolinearidade (VIF) se necessária. A estratégia inicial prevê StandardScaler no pipeline da Regressão Logística e escalas originais para Decision Tree e Random Forest. O ajuste de transformações ocorrerá somente no treino (ou na partição de treino de cada validação).
+A próxima atividade prevê a construção dos conjuntos conforme o corte definido e análise de correlação de Pearson e Spearman exclusivamente no treino, com investigação de multicolinearidade (VIF) se necessária. A estratégia inicial prevê StandardScaler no pipeline da Regressão Logística e escalas originais para Decision Tree e Random Forest. O ajuste de transformações ocorrerá somente no treino (ou na partição de treino de cada validação).
 
 Após o pré-processamento, serão desenvolvidos um baseline com DummyClassifier e os três modelos supervisionados. Nenhum modelo foi treinado ou avaliado até o momento. A relevância preditiva das features ainda não foi demonstrada.
 
-**Premissas e limitações:** as quatro features devem estar disponíveis na aprovação do pedido; essa disponibilidade é uma premissa a confirmar em uma aplicação operacional. A data efetiva de entrega é usada apenas para rotulagem e elegibilidade histórica, não como feature. O dataset não contempla cancelamentos ou pedidos não entregues. O identificador e a referência temporal não serão utilizados como features. As contagens desta etapa diferem das da EDA e do Power BI devido aos filtros adicionais de elegibilidade. A disponibilidade dos rótulos na data de corte temporal ainda precisa ser verificada: a data efetiva da entrega não integra a view atual.
+**Premissas e limitações:** as quatro features devem estar disponíveis na aprovação do pedido; essa disponibilidade é uma premissa a confirmar em uma aplicação operacional. A data efetiva de entrega é usada apenas para rotulagem e elegibilidade histórica, não como feature. O dataset não contempla cancelamentos ou pedidos não entregues. O identificador e a referência temporal não serão utilizados como features. As contagens desta etapa diferem das da EDA e do Power BI devido aos filtros adicionais de elegibilidade. A disponibilidade histórica dos rótulos foi controlada pela data efetiva de entrega, utilizada como aproximação conservadora da disponibilidade do registro.
 
 ### Roadmap de Machine Learning
 
@@ -158,13 +187,13 @@ Após o pré-processamento, serão desenvolvidos um baseline com DummyClassifier
 | 01. Configuração do ambiente | Concluída |
 | 02. Importação e validação do dataset | Concluída |
 | 03. Análise e preparação das features | Concluída |
-| 04. Separação temporal e pré-processamento | Próxima |
+| 04. Separação temporal e pré-processamento | Em andamento — corte definido e CSV exportado |
 | 05. Modelo baseline | Pendente |
 | 06. Treinamento dos modelos | Pendente |
 | 07. Avaliação e otimização | Pendente |
 | 08. Documentação e exportação | Pendente |
 
-**Progresso:** 3 de 8 etapas (37,5% por contagem de etapas, não por esforço).
+**Progresso:** 3 de 8 etapas concluídas (37,5% por contagem de etapas, não por esforço); etapa 04 em andamento.
 
 ## Roadmap e entregáveis
 
@@ -175,7 +204,7 @@ Após o pré-processamento, serão desenvolvidos um baseline com DummyClassifier
 | 3. EDA com SQL | **20 perguntas de negócio**, KPIs e insights documentados | **Concluída (20/20)** |
 | 4. Python | EDA A01–A08, validação de KPIs, gráficos e síntese C01 | **Concluída no escopo definido** |
 | 5. Power BI | Views `bi`, modelo dimensional, medidas DAX e três dashboards executivos | **Concluída no escopo definido** |
-| 6. Machine Learning | Dataset SQL validado, preparação das features, treinamento e avaliação em Python | **Em andamento — etapas 01–03 concluídas** |
+| 6. Machine Learning | Dataset SQL validado, preparação das features, treinamento e avaliação em Python | **Em andamento — etapas 01–03 concluídas; etapa 04 iniciada** |
 
 As análises SQL e Python e a construção dos três dashboards Power BI foram concluídas no escopo planejado. A execução integral dos notebooks em kernel reiniciado permanece como verificação final de reprodutibilidade, se ainda não realizada.
 
@@ -184,7 +213,8 @@ As análises SQL e Python e a construção dos três dashboards Power BI foram c
 ```text
 data/
   raw/                    # CSVs locais, não versionados
-  processed/              # dados derivados
+  processed/              # dados derivados locais, não versionados
+    dataset_atraso_entregas.csv  # gerado pelo notebook 03
 sql/
   01_setup/               # estrutura do banco e tabelas
   02_profiling/           # inspeções iniciais
@@ -224,6 +254,8 @@ PLANO_PROJETO.md
 ROADMAP_EDA_SQL.md
 ```
 
+**Reorganização prevista dos notebooks (ainda não confirmada):** criação de `04_ml_separacao_dados.ipynb` e renumeração dos notebooks de baseline, regressão logística, árvore de decisão, random forest e comparação para 05–09, respectivamente.
+
 ## Documentação
 
 - [Plano geral do projeto](PLANO_PROJETO.md)
@@ -247,6 +279,6 @@ ROADMAP_EDA_SQL.md
 
 9. Para reproduzir o dataset de Machine Learning, executar `sql/07_ml_views/01_schema_ml.sql`, `02_dataset_atraso_entregas.sql` e `03_validacao_dataset.sql`, nessa ordem, após a criação da camada `analytics`.
 
-10. Com o ambiente Poetry e a conexão PostgreSQL configurados, executar `notebooks/03_ml_preparacao_dados.ipynb` para reproduzir a importação, análise e validação das features. Os notebooks de treinamento e comparação estão previstos para as etapas seguintes.
+10. Com o ambiente Poetry e a conexão PostgreSQL configurados, executar `notebooks/03_ml_preparacao_dados.ipynb` para reproduzir a importação, análise, validação das features, definição do corte e exportação do CSV. Após gerar o arquivo local, as etapas de separação e modelagem poderão utilizar o CSV sem conexão recorrente ao PostgreSQL. Na leitura, interpretar explicitamente as duas colunas temporais como datetime. Os notebooks de separação, treinamento e comparação estão previstos para as etapas seguintes.
 
-**Nota:** `.env`, `.venv/` e os CSVs locais não são versionados. A ingestão automatizada em Python e o treinamento e avaliação dos modelos de Machine Learning ainda não foram concluídos; a preparação do dataset ML em SQL e a análise e preparação das features em Python foram concluídas; os três dashboards Power BI foram construídos e validados no escopo definido. Arquivos locais de cache e configurações do Power BI (`.pbi/cache.abf` e `.pbi/localSettings.json`) também não são versionados. Os valores comerciais do dataset não representam receita contábil reconhecida.
+**Nota:** `.env`, `.venv/` e os CSVs locais não são versionados. A ingestão automatizada em Python e o treinamento e avaliação dos modelos de Machine Learning ainda não foram concluídos; a preparação do dataset ML em SQL e a análise e preparação das features em Python foram concluídas, o corte temporal foi definido e o CSV foi exportado; os três dashboards Power BI foram construídos e validados no escopo definido. Arquivos locais de cache e configurações do Power BI (`.pbi/cache.abf` e `.pbi/localSettings.json`) também não são versionados. Os valores comerciais do dataset não representam receita contábil reconhecida.
