@@ -2,7 +2,7 @@
 
 Projeto de portfólio de **engenharia, análise e ciência de dados** com o [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). O objetivo é transformar dados transacionais em indicadores de negócio, evoluindo de **PostgreSQL e SQL** para **Python, Power BI e Machine Learning**.
 
-**Status:** banco de dados, qualidade dos dados, **EDA SQL (20/20)**, **EDA Python (A01–A08 e C01)** e **Power BI (três dashboards)** concluídos no escopo definido. **Machine Learning em andamento:** ambiente Python configurado, dataset SQL corrigido e validado, análise e preparação das features concluídas (3 de 8 etapas). Etapa 04 em andamento: corte temporal definido, dataset ordenado e exportado em CSV; construção dos conjuntos de treino e teste pendente.
+**Status:** banco de dados, qualidade dos dados, **EDA SQL (20/20)**, **EDA Python (A01–A08 e C01)** e **Power BI (três dashboards)** concluídos no escopo definido. **Machine Learning em andamento:** ambiente Python configurado, dataset SQL corrigido e validado, análise e preparação das features, separação temporal e pré-processamento concluídos (4 de 8 etapas). Módulo reutilizável implementado e revisado; testes de integração previstos para a inicialização do baseline.
 
 ## Tecnologias
 
@@ -28,7 +28,7 @@ PostgreSQL: olist_ecommerce
    Python / EDA e validação (concluída)
          |
          +--> Power BI / modelo dimensional e três dashboards (concluído)
-         `--> Machine Learning / dataset validado, corte temporal definido e CSV exportado; treinamento pendente
+         `--> Machine Learning / dataset validado, separação temporal e pipelines definidos; treinamento pendente
 ```
 
 A ingestão inicial foi realizada via DBeaver. O banco é executado em servidor próprio com Docker, com acesso remoto por túnel SSH. Os CSVs originais e as credenciais não são versionados.
@@ -47,6 +47,7 @@ A ingestão inicial foi realizada via DBeaver. O banco é executado em servidor 
 - **EDA Python concluída (A01–A08):** análise comercial, evolução mensal, ranking e concentração de categorias, distribuição por UF, logística e relação entre atrasos e avaliações. Conexão ao PostgreSQL com SQLAlchemy e junções validadas conforme a granularidade.
 - **Power BI concluído:** cinco views SQL no schema `bi` (`dim_cliente`, `dim_produto`, `dim_vendedor`, `fato_vendas` e `fato_pedidos`), modelo dimensional com relacionamentos 1:N e filtro unidirecional, calendário `Dim_Data`, medidas DAX e três páginas interativas: **Vendas (Financeiro)**, **Entregas** e **Evolução**.
 - **Preparação ML em SQL e Python concluída:** 96.394 pedidos distintos, quatro features numéricas e target binária; 6.532 pedidos atrasados (6,78%). Auditoria temporal, análise de outliers, seleção de features e validação de X e y concluídas.
+- **Separação temporal e pré-processamento ML:** 75.388 pedidos de treino, 18.610 de teste e 2.396 temporariamente inelegíveis; sete funções reutilizáveis implementadas em `src/ml/preprocessing.py`, com integração pendente.
 - **Reconciliação SQL × Python:** **R$ 13.221.498,11** em produtos, **R$ 2.198.275,64** em frete, **R$ 15.419.773,75** em produtos + frete e **R$ 159,83** de ticket médio.
 - **Destaques da EDA Python:** pico mensal de produtos em novembro/2017 (**R$ 987.765,37**); 10 categorias líderes respondem por **62,43%** da receita de produtos; São Paulo lidera o faturamento (**R$ 5.067.633,16**).
 - **Logística e satisfação (EDA Python):** entre **96.470** pedidos entregues com datas válidas, tempo médio de entrega de **12,56 dias** e **6.534** atrasos (**6,77%**), pela comparação de **dias de calendário**. Entre **95.824** pedidos com avaliação associada, a nota média foi **4,29** no prazo e **2,27** com atraso. A associação observada não demonstra causalidade.
@@ -164,21 +165,55 @@ Para evitar vazamento temporal de rótulos, adotou-se uma regra conservadora: a 
 | Teste | Aprovação no corte ou posterior | 18.610 |
 | **Total** | | **96.394** |
 
-A população efetiva planejada é de **93.998 pedidos**, com 80,20% para treino e 19,80% para teste. Os 2.396 pedidos temporariamente inelegíveis (2,49% do dataset original) não são registros inválidos e permanecem na base completa. A regra pode favorecer entregas mais rápidas próximas ao corte. Os demais cenários foram comparados apenas por volume potencial; não se afirma que o corte escolhido seja ótimo.
+A população efetiva de modelagem é de **93.998 pedidos**, com 80,20% para treino e 19,80% para teste. Os 2.396 pedidos temporariamente inelegíveis (2,49% do dataset original) não são registros inválidos e permanecem na base completa. A regra pode favorecer entregas mais rápidas próximas ao corte. Os demais cenários foram comparados apenas por volume potencial; não se afirma que o corte escolhido seja ótimo.
 
-O dataset completo foi ordenado por `order_approved_at` e `order_id`, com dimensões preservadas e monotonicidade temporal validada, e exportado para `data/processed/dataset_atraso_entregas.csv` (UTF-8, separador vírgula, sem índice). A existência do arquivo foi confirmada. O CSV contém as oito colunas, sem padronização ou balanceamento, e não é versionado. O PostgreSQL permanece como fonte oficial.
+O dataset completo foi ordenado por `order_approved_at` e `order_id`, com dimensões preservadas e monotonicidade temporal validada, e exportado para `data/processed/dataset_atraso_entregas.csv` (UTF-8, separador vírgula, sem índice). A existência do arquivo foi confirmada. O CSV contém as oito colunas, sem padronização ou balanceamento, e foi selecionado para versionamento no Git, como exceção aos dados brutos. O PostgreSQL permanece como fonte oficial.
 
-O notebook 03 encerra a preparação e persistência. A leitura do CSV, a construção e validação dos conjuntos e a análise de correlação no treino serão realizadas em um novo notebook de separação dos dados. A integridade do CSV após leitura ainda será verificada.
+O notebook 03 encerra a preparação e persistência. No [`04_ml_separacao_dados.ipynb`](notebooks/04_ml_separacao_dados.ipynb), foram concluídas a leitura do CSV, a separação temporal e as verificações de reconciliação, ausência de sobreposição e alinhamento entre features e target.
+
+| Conjunto | Classe 0 — No prazo | Classe 1 — Atraso | Total |
+|---|---:|---:|---:|
+| Treino | 70.020 (92,88%) | 5.368 (7,12%) | 75.388 |
+| Teste | 17.940 (96,40%) | 670 (3,60%) | 18.610 |
+
+As matrizes `X_train` e `X_test` possuem quatro features e dimensões (75388, 4) e (18610, 4), respectivamente. Os vetores `y_train` e `y_test` possuem 75.388 e 18.610 elementos. A diferença na prevalência de atrasos entre os conjuntos é descritiva e não demonstra causalidade nem orienta ajustes com base no teste.
 
 ### Estratégia de modelagem
 
 O desbalanceamento justifica priorizar o Recall da classe de atraso, acompanhado de Precision, F1-Score, PR-AUC e Accuracy. Um classificador hipotético que sempre previsse a classe 0 teria Accuracy de 93,22% na população completa, mas Recall de 0% para atrasos.
 
-A próxima atividade prevê a construção dos conjuntos conforme o corte definido e análise de correlação de Pearson e Spearman exclusivamente no treino, com investigação de multicolinearidade (VIF) se necessária. A estratégia inicial prevê StandardScaler no pipeline da Regressão Logística e escalas originais para Decision Tree e Random Forest. O ajuste de transformações ocorrerá somente no treino (ou na partição de treino de cada validação).
+As análises exploratórias de correlação e multicolinearidade (Pearson, Spearman, ponto-bisserial e VIF) foram realizadas na preparação do dataset. Optou-se por não repeti-las no notebook 04, mantendo as quatro features sem seleção ou ajuste de modelos baseado na análise da base completa. Se necessária para decisões futuras, a investigação será realizada apenas no treino.
+
+O `StandardScaler` foi ajustado exclusivamente no treino e aplicado ao teste sem novo ajuste. A verificação didática confirmou médias próximas de zero e desvios-padrão unitários no treino. Os arrays padronizados dessa demonstração não serão utilizados diretamente no treinamento: os pipelines receberão as features em escala original.
+
+| Classificador | Pré-processamento |
+|---|---|
+| DummyClassifier | `passthrough` |
+| LogisticRegression | `StandardScaler()` |
+| DecisionTreeClassifier | `passthrough` |
+| RandomForestClassifier | `passthrough` |
+
+O ajuste de transformações ocorrerá somente no treino (ou na partição de treino de cada validação). Não foi aplicado balanceamento das classes.
 
 Após o pré-processamento, serão desenvolvidos um baseline com DummyClassifier e os três modelos supervisionados. Nenhum modelo foi treinado ou avaliado até o momento. A relevância preditiva das features ainda não foi demonstrada.
 
 **Premissas e limitações:** as quatro features devem estar disponíveis na aprovação do pedido; essa disponibilidade é uma premissa a confirmar em uma aplicação operacional. A data efetiva de entrega é usada apenas para rotulagem e elegibilidade histórica, não como feature. O dataset não contempla cancelamentos ou pedidos não entregues. O identificador e a referência temporal não serão utilizados como features. As contagens desta etapa diferem das da EDA e do Power BI devido aos filtros adicionais de elegibilidade. A disponibilidade histórica dos rótulos foi controlada pela data efetiva de entrega, utilizada como aproximação conservadora da disponibilidade do registro.
+
+### Modularização e reutilização
+
+O módulo [`src/ml/preprocessing.py`](src/ml/preprocessing.py) centraliza o caminho do CSV, a data de corte, as features, o target e as colunas auxiliares e temporais.
+
+| Função | Responsabilidade |
+|---|---|
+| `carregar_dataset()` | Leitura do CSV e interpretação das datas |
+| `separar_dados_temporalmente()` | Construção de treino, teste e inelegíveis |
+| `separar_features_target()` | Seleção de X e y |
+| `criar_pipeline_dummy()` | Pipeline baseline |
+| `criar_pipeline_lr()` | Pipeline de Regressão Logística |
+| `criar_pipeline_dt()` | Pipeline de Árvore de Decisão |
+| `criar_pipeline_rf()` | Pipeline de Random Forest |
+
+As quatro funções fábrica criam novas instâncias dos pipelines sem treinamento. As sete funções foram aprovadas por revisão estática; a validação integrada em execução foi transferida para a inicialização de [`05_ml_baseline.ipynb`](notebooks/05_ml_baseline.ipynb), antes do treinamento. Essa decisão evita duplicação de código e mantém o escopo do notebook 04.
 
 ### Roadmap de Machine Learning
 
@@ -187,13 +222,13 @@ Após o pré-processamento, serão desenvolvidos um baseline com DummyClassifier
 | 01. Configuração do ambiente | Concluída |
 | 02. Importação e validação do dataset | Concluída |
 | 03. Análise e preparação das features | Concluída |
-| 04. Separação temporal e pré-processamento | Em andamento — corte definido e CSV exportado |
-| 05. Modelo baseline | Pendente |
+| 04. Separação temporal e pré-processamento | Concluída no escopo definido — integração transferida para a etapa 05 |
+| 05. Modelo baseline | Próxima etapa — integração e treinamento |
 | 06. Treinamento dos modelos | Pendente |
 | 07. Avaliação e otimização | Pendente |
 | 08. Documentação e exportação | Pendente |
 
-**Progresso:** 3 de 8 etapas concluídas (37,5% por contagem de etapas, não por esforço); etapa 04 em andamento.
+**Progresso:** 4 de 8 etapas concluídas (50% por contagem de etapas, não por esforço); próxima etapa: baseline.
 
 ## Roadmap e entregáveis
 
@@ -204,7 +239,7 @@ Após o pré-processamento, serão desenvolvidos um baseline com DummyClassifier
 | 3. EDA com SQL | **20 perguntas de negócio**, KPIs e insights documentados | **Concluída (20/20)** |
 | 4. Python | EDA A01–A08, validação de KPIs, gráficos e síntese C01 | **Concluída no escopo definido** |
 | 5. Power BI | Views `bi`, modelo dimensional, medidas DAX e três dashboards executivos | **Concluída no escopo definido** |
-| 6. Machine Learning | Dataset SQL validado, preparação das features, treinamento e avaliação em Python | **Em andamento — etapas 01–03 concluídas; etapa 04 iniciada** |
+| 6. Machine Learning | Dataset SQL validado, preparação das features, treinamento e avaliação em Python | **Em andamento — etapas 01–04 concluídas; baseline pendente** |
 
 As análises SQL e Python e a construção dos três dashboards Power BI foram concluídas no escopo planejado. A execução integral dos notebooks em kernel reiniciado permanece como verificação final de reprodutibilidade, se ainda não realizada.
 
@@ -213,7 +248,7 @@ As análises SQL e Python e a construção dos três dashboards Power BI foram c
 ```text
 data/
   raw/                    # CSVs locais, não versionados
-  processed/              # dados derivados locais, não versionados
+  processed/              # dados derivados; CSV ML selecionado para versionamento
     dataset_atraso_entregas.csv  # gerado pelo notebook 03
 sql/
   01_setup/               # estrutura do banco e tabelas
@@ -230,16 +265,17 @@ notebooks/
   01_exploracao_inicial.ipynb
   02_analise_exploratoria.ipynb
   03_ml_preparacao_dados.ipynb
-  04_ml_baseline.ipynb          # treinamento pendente
-  05_ml_logistic_regression.ipynb
-  06_ml_decision_tree.ipynb
-  07_ml_random_forest.ipynb
-  08_ml_comparacao_modelos.ipynb
+  04_ml_separacao_dados.ipynb
+  05_ml_baseline.ipynb          # integração e treinamento pendentes
+  06_ml_logistic_regression.ipynb
+  07_ml_decision_tree.ipynb
+  08_ml_random_forest.ipynb
+  09_ml_comparacao_modelos.ipynb
 src/
   database.py             # conexão ao PostgreSQL
   ml/
     __init__.py
-    preprocessing.py      # módulo reservado ao pré-processamento
+    preprocessing.py      # configurações, separação e funções fábrica de pipelines
     evaluation.py         # módulo reservado à avaliação
 models/                   # artefatos de modelos locais, não versionados
 docs/                     # documentação e resultados
@@ -254,7 +290,7 @@ PLANO_PROJETO.md
 ROADMAP_EDA_SQL.md
 ```
 
-**Reorganização prevista dos notebooks (ainda não confirmada):** criação de `04_ml_separacao_dados.ipynb` e renumeração dos notebooks de baseline, regressão logística, árvore de decisão, random forest e comparação para 05–09, respectivamente.
+Os notebooks 03 e 04 documentam a preparação e separação dos dados; os notebooks 05–09 são destinados à modelagem e comparação dos classificadores.
 
 ## Documentação
 
@@ -279,6 +315,10 @@ ROADMAP_EDA_SQL.md
 
 9. Para reproduzir o dataset de Machine Learning, executar `sql/07_ml_views/01_schema_ml.sql`, `02_dataset_atraso_entregas.sql` e `03_validacao_dataset.sql`, nessa ordem, após a criação da camada `analytics`.
 
-10. Com o ambiente Poetry e a conexão PostgreSQL configurados, executar `notebooks/03_ml_preparacao_dados.ipynb` para reproduzir a importação, análise, validação das features, definição do corte e exportação do CSV. Após gerar o arquivo local, as etapas de separação e modelagem poderão utilizar o CSV sem conexão recorrente ao PostgreSQL. Na leitura, interpretar explicitamente as duas colunas temporais como datetime. Os notebooks de separação, treinamento e comparação estão previstos para as etapas seguintes.
+10. Com o ambiente Poetry e a conexão PostgreSQL configurados, executar `notebooks/03_ml_preparacao_dados.ipynb` para reproduzir a importação, análise, validação das features, definição do corte e exportação do CSV. Após gerar o arquivo local, as etapas de separação e modelagem poderão utilizar o CSV sem conexão recorrente ao PostgreSQL. Na leitura, interpretar explicitamente as duas colunas temporais como datetime. 
 
-**Nota:** `.env`, `.venv/` e os CSVs locais não são versionados. A ingestão automatizada em Python e o treinamento e avaliação dos modelos de Machine Learning ainda não foram concluídos; a preparação do dataset ML em SQL e a análise e preparação das features em Python foram concluídas, o corte temporal foi definido e o CSV foi exportado; os três dashboards Power BI foram construídos e validados no escopo definido. Arquivos locais de cache e configurações do Power BI (`.pbi/cache.abf` e `.pbi/localSettings.json`) também não são versionados. Os valores comerciais do dataset não representam receita contábil reconhecida.
+11. Executar `notebooks/04_ml_separacao_dados.ipynb` para reproduzir a separação temporal e a demonstração do pré-processamento. O módulo `src/ml/preprocessing.py` centraliza as funções reutilizáveis.
+
+12. Na próxima etapa, validar a integração do módulo no notebook `05_ml_baseline.ipynb` antes de treinar o baseline. Os demais notebooks de modelagem e comparação ainda estão pendentes.
+
+**Nota:** `.env`, `.venv/` e os CSVs brutos não são versionados. O CSV processado de ML foi selecionado como exceção para facilitar a reprodução dos experimentos. A ingestão automatizada em Python e o treinamento e avaliação dos modelos de Machine Learning ainda não foram concluídos; a preparação do dataset ML em SQL e a análise e preparação das features em Python foram concluídas, a separação temporal e o pré-processamento foram concluídos e o módulo reutilizável aguarda testes de integração; os três dashboards Power BI foram construídos e validados no escopo definido. Arquivos locais de cache e configurações do Power BI (`.pbi/cache.abf` e `.pbi/localSettings.json`) também não são versionados. Os valores comerciais do dataset não representam receita contábil reconhecida.
